@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jokerfold — a roguelike 2048</title>
+<meta name="description" content="Slide, merge, and gamble. Jokerfold is 2048 rebuilt as a Balatro-style roguelike: eight blinds, sixteen jokers, one lucky deck.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e5484d'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' font-family='Arial Black' fill='%23ffd23f'%3EJ%3C/text%3E%3C/svg%3E">
+</head>
+<body data-screen="title">
+
+<!-- ============================== TITLE ============================== -->
+<section id="screen-title" class="screen active" aria-label="Title screen">
+  <div id="title-deco" aria-hidden="true"></div>
+  <div class="title-box">
+    <div class="title-ribbon">A ROGUELIKE 2048</div>
+    <h1 class="logo">JOKER<span>FOLD</span></h1>
+    <p class="tagline">Slide the tiles. Stack the jokers. Beat all eight blinds.</p>
+    <div class="title-actions">
+      <button id="btn-play" class="btn primary huge">Play a run</button>
+      <button id="btn-continue" class="btn huge" disabled>Continue</button>
+      <button id="btn-help-title" class="btn ghost huge">How to play</button>
+    </div>
+    <div class="title-meta">
+      <span>Best run&nbsp; <b id="best-val">0</b></span>
+      <span>Victories&nbsp; <b id="wins-val">0</b></span>
+      <button class="icon-btn mute-btn" aria-label="Mute" title="Mute (M)">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
+          <g class="spk-on"><path d="M16 8.8a4.4 4.4 0 0 1 0 6.4M18.5 6.5a8 8 0 0 1 0 11" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>
+          <g class="spk-off"><path d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></g>
+        </svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== GAME =============================== -->
+<section id="screen-game" class="screen" aria-label="Run in progress">
+  <header class="hud">
+    <div class="hud-card ante-card">
+      <span id="hud-ante">ANTE 1</span>
+      <span id="hud-blind">First Fold</span>
+    </div>
+    <div class="hud-card score-card">
+      <div class="hud-top">
+        <span class="hud-label">score</span>
+        <span id="mult-val" class="mult-chip" title="Current multiplier">&times;1</span>
+      </div>
+      <div class="hud-row">
+        <b id="score-val">0</b>
+        <span class="target-chip">target <span id="score-target">150</span></span>
+      </div>
+      <div class="bar"><div id="bar-fill"></div></div>
+    </div>
+    <div class="hud-card moves-card" title="Moves left">
+      <span class="hud-label">moves</span>
+      <b id="moves-val">22</b>
+    </div>
+    <div class="hud-card money-card" title="Gold">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" fill="#ffd23f" stroke="#8a6a00" stroke-width="1.6"/>
+        <rect x="9.2" y="9.2" width="5.6" height="5.6" rx="1.2" fill="#8a6a00"/>
+      </svg>
+      <b id="money-val">$5</b>
+    </div>
+    <div class="hud-btns">
+      <button id="btn-help" class="icon-btn q-btn" aria-label="How to play" title="How to play">?</button>
+      <button class="icon-btn mute-btn" aria-label="Mute" title="Mute (M)">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
+          <g class="spk-on"><path d="M16 8.8a4.4 4.4 0 0 1 0 6.4M18.5 6.5a8 8 0 0 1 0 11" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>
+          <g class="spk-off"><path d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></g>
+        </svg>
+      </button>
+      <button id="btn-menu" class="icon-btn" aria-label="Menu" title="Menu (Esc)">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <rect x="4" y="6" width="16" height="2.4" rx="1.2" fill="currentColor"/>
+          <rect x="4" y="11" width="16" height="2.4" rx="1.2" fill="currentColor"/>
+          <rect x="4" y="16" width="16" height="2.4" rx="1.2" fill="currentColor"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="table">
+    <div id="board-frame">
+      <div id="board" aria-label="2048 board">
+        <div id="tiles"></div>
+        <div id="fx"></div>
+      </div>
+    </div>
+    <aside class="rail" aria-label="Your deck">
+      <div class="rail-group">
+        <div class="rail-title">Jokers <em id="joker-count"></em></div>
+        <div id="jokers" class="slots"></div>
+      </div>
+      <div class="rail-group">
+        <div class="rail-title">Items <em>keys 1 &middot; 2</em></div>
+        <div id="items" class="slots"></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="hint">Arrows / WASD or swipe to slide &middot; merge equal tiles &middot; reach the target before your moves run out</footer>
+</section>
+
+<!-- =============================== SHOP =============================== -->
+<section id="screen-shop" class="screen" aria-label="Shop">
+  <header class="shop-head">
+    <div class="shop-title">THE SHOP</div>
+    <div id="shop-next-blind" class="next-blind"></div>
+    <div class="shop-money" title="Gold">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" fill="#ffd23f" stroke="#8a6a00" stroke-width="1.6"/>
+        <rect x="9.2" y="9.2" width="5.6" height="5.6" rx="1.2" fill="#8a6a00"/>
+      </svg>
+      <b id="shop-money">$0</b>
+    </div>
+  </header>
+  <div class="shop-body">
+    <div class="shop-col">
+      <h3>Jokers <em>passive power &middot; 5 slots</em></h3>
+      <div id="shop-jokers" class="shop-grid"></div>
+    </div>
+    <div class="shop-col">
+      <h3>Consumables <em>2 slots &middot; keys 1 &middot; 2</em></h3>
+      <div id="shop-items" class="shop-grid"></div>
+      <button id="btn-reroll" class="btn reroll">Reroll <b>$2</b></button>
+    </div>
+    <div class="shop-col">
+      <h3>Your deck <em>click a card to sell it</em></h3>
+      <div id="shop-owned" class="shop-grid"></div>
+    </div>
+  </div>
+  <footer class="shop-foot">
+    <button id="btn-next-round" class="btn primary huge">Next blind &rarr;</button>
+  </footer>
+</section>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script src="js/logic.js"></script>
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
